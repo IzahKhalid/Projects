@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PASSERIE Bakery</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Poppins,sans-serif;
+}
+
+body{
+background:#fff7f6;
+color:#2b2b2b;
+}
+
+/* HEADER */
+header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:16px 50px;
+background:white;
+position:sticky;
+top:0;
+z-index:1000;
+box-shadow:0 6px 25px rgba(0,0,0,0.06);
+}
+
+.logo{
+font-size:26px;
+font-weight:800;
+color:#e45a5a;
+}
+
+nav a{
+margin:0 12px;
+text-decoration:none;
+color:#555;
+font-weight:500;
+}
+
+nav a:hover{
+color:#e45a5a;
+}
+
+.cart-icon{
+cursor:pointer;
+position:relative;
+font-size:20px;
+}
+
+.cart-count{
+position:absolute;
+top:-8px;
+right:-10px;
+background:#e45a5a;
+color:white;
+font-size:11px;
+padding:3px 6px;
+border-radius:50%;
+}
+
+/* HERO */
+.hero{
+height:88vh;
+display:flex;
+align-items:center;
+padding:0 60px;
+background:url("https://images.unsplash.com/photo-1578985545062-69928b1d9587") center/cover no-repeat;
+color:white;
+position:relative;
+}
+
+.hero::before{
+content:"";
+position:absolute;
+top:0;left:0;
+width:100%;height:100%;
+background:rgba(0,0,0,0.45);
+}
+
+.hero h1{
+position:relative;
+z-index:2;
+font-size:54px;
+}
+
+/* PRODUCTS */
+.menu{
+padding:50px;
+max-width:1200px;
+margin:auto;
+}
+
+.products{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:20px;
+}
+
+/* CARD */
+.card{
+background:white;
+padding:15px;
+border-radius:18px;
+text-align:center;
+box-shadow:0 10px 25px rgba(0,0,0,0.06);
+transition:0.3s;
+}
+
+.card:hover{
+transform:translateY(-6px);
+}
+
+.img-box{
+width:100%;
+height:160px;
+overflow:hidden;
+border-radius:12px;
+background:#fff1f1;
+}
+
+.img-box img{
+width:100%;
+height:100%;
+object-fit:cover;
+}
+
+.btn{
+margin-top:10px;
+padding:8px 12px;
+border:none;
+background:#e45a5a;
+color:white;
+border-radius:10px;
+cursor:pointer;
+}
+
+.btn:hover{
+background:#d64545;
+}
+
+/* CART */
+.cart{
+position:fixed;
+top:0;
+right:-380px;
+width:340px;
+height:100%;
+background:white;
+box-shadow:-10px 0 30px rgba(0,0,0,0.2);
+padding:20px;
+transition:0.4s;
+z-index:2000;
+}
+
+.cart.active{
+right:0;
+}
+
+.cart-header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:15px;
+}
+
+.close{
+font-size:22px;
+cursor:pointer;
+}
+
+.cart-item{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin:10px 0;
+font-size:14px;
+}
+
+.cart-item button{
+padding:3px 7px;
+border:none;
+cursor:pointer;
+border-radius:5px;
+background:#eee;
+}
+
+.cart-item button:hover{
+background:#ddd;
+}
+
+.checkout-btn{
+margin-top:20px;
+width:100%;
+padding:10px;
+border:none;
+background:#d64545;
+color:white;
+border-radius:10px;
+cursor:pointer;
+font-weight:600;
+}
+
+.checkout-btn:hover{
+background:#218838;
+}
+
+/* OVERLAY */
+.overlay{
+position:fixed;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.4);
+opacity:0;
+visibility:hidden;
+transition:0.3s;
+z-index:1500;
+}
+
+.overlay.active{
+opacity:1;
+visibility:visible;
+}
+
+/* MODAL */
+.modal{
+position:fixed;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+background:white;
+padding:20px;
+border-radius:15px;
+box-shadow:0 10px 30px rgba(0,0,0,0.2);
+display:none;
+z-index:3000;
+text-align:center;
+}
+
+.modal.show{
+display:block;
+}
+
+/* FOOTER */
+.footer{
+background:#e45a5a;
+color:white;
+padding:40px 20px;
+margin-top:50px;
+text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">PASSERIE</div>
+
+<nav>
+<a href="#">Home</a>
+<a href="#">Menu</a>
+<a href="#">Contact</a>
+</nav>
+
+<div class="cart-icon" onclick="toggleCart()">
+🛒 <span id="cartCount" class="cart-count">0</span>
+</div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+<h1>Artisan Cakes</h1>
+</section>
+
+<!-- PRODUCTS -->
+<section class="menu">
+<div class="products" id="products"></div>
+</section>
+
+<!-- CART -->
+<div class="cart" id="cart">
+
+<div class="cart-header">
+<h2>Your Cart</h2>
+<span class="close" onclick="toggleCart()">×</span>
+</div>
+
+<div id="cartItems"></div>
+
+<h3>Total: $<span id="total">0</span></h3>
+
+<button class="checkout-btn" onclick="checkout()">Checkout</button>
+</div>
+
+<div class="overlay" id="overlay" onclick="toggleCart()"></div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+<h3>🎉 Order Placed!</h3>
+<p>Thank you for your purchase</p>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+<p>© 2026 PASSERIE Bakery | Fresh & Delicious Cakes 🍰</p>
+</div>
+
+<script>
+
+let products=[
+{
+name:"Chocolate Cake",
+price:12,
+img:"https://images.unsplash.com/photo-1542826438-bd32f43d626f"
+},
+{
+name:"Strawberry Cake",
+price:10,
+img:"https://images.unsplash.com/photo-1565958011703-44f9829ba187"
+},
+{
+name:"Brownie",
+price:8,
+img:"https://images.unsplash.com/photo-1606313564200-e75d5e30476c"
+}
+];
+
+let cart={};
+
+function render(){
+let html="";
+
+products.forEach(p=>{
+html+=`
+<div class="card">
+
+<div class="img-box">
+<img src="${p.img}">
+</div>
+
+<h3>${p.name}</h3>
+<p>$${p.price}</p>
+
+<button class="btn" onclick="add('${p.name}',${p.price})">Add</button>
+
+</div>`;
+});
+
+document.getElementById("products").innerHTML=html;
+}
+
+function add(name,price){
+if(cart[name]) cart[name].qty++;
+else cart[name]={price,qty:1};
+
+updateCart();
+}
+
+function inc(name){
+cart[name].qty++;
+updateCart();
+}
+
+function dec(name){
+cart[name].qty--;
+if(cart[name].qty<=0) delete cart[name];
+updateCart();
+}
+
+function removeItem(name){
+delete cart[name];
+updateCart();
+}
+
+function updateCart(){
+let items=document.getElementById("cartItems");
+items.innerHTML="";
+
+let total=0;
+let count=0;
+
+for(let i in cart){
+total+=cart[i].price*cart[i].qty;
+count+=cart[i].qty;
+
+items.innerHTML+=`
+<div class="cart-item">
+<span>${i}</span>
+<div>
+<button onclick="dec('${i}')">-</button>
+<span>${cart[i].qty}</span>
+<button onclick="inc('${i}')">+</button>
+<button onclick="removeItem('${i}')">x</button>
+</div>
+<span>$${cart[i].price*cart[i].qty}</span>
+</div>`;
+}
+
+document.getElementById("total").innerText=total;
+document.getElementById("cartCount").innerText=count;
+}
+
+function toggleCart(){
+document.getElementById("cart").classList.toggle("active");
+document.getElementById("overlay").classList.toggle("active");
+}
+
+function checkout(){
+cart={};
+updateCart();
+toggleCart();
+
+let modal=document.getElementById("modal");
+modal.classList.add("show");
+
+setTimeout(()=>{
+modal.classList.remove("show");
+},2000);
+}
+
+document.addEventListener("keydown",e=>{
+if(e.key==="Escape") toggleCart();
+});
+
+render();
+updateCart();
+
+</script>
+
+</body>
+</html>

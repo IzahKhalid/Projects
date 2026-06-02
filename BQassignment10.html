@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>RealmForge | Heroic Arsenal</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 40% 30%, #0a0f1f, #020408);
+      font-family: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* floating particles */
+    .particle {
+      position: fixed;
+      background: radial-gradient(circle, #4affff, transparent);
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(3px);
+      animation: floatParticle linear infinite;
+      z-index: 0;
+    }
+
+    @keyframes floatParticle {
+      0% {
+        transform: translateY(100vh) translateX(0) scale(0.4);
+        opacity: 0;
+      }
+      15% { opacity: 0.5; }
+      85% { opacity: 0.25; }
+      100% {
+        transform: translateY(-20vh) translateX(30px) scale(1);
+        opacity: 0;
+      }
+    }
+
+    /* main glass hub */
+    .game-hub {
+      position: relative;
+      z-index: 30;
+      max-width: 950px;
+      width: 100%;
+      background: rgba(8, 18, 32, 0.75);
+      backdrop-filter: blur(20px);
+      border-radius: 2.5rem;
+      border: 1px solid rgba(0, 230, 250, 0.4);
+      box-shadow: 0 40px 70px -20px black, 0 0 0 1px rgba(0, 230, 250, 0.15) inset;
+      transition: all 0.3s;
+    }
+
+    /* header with dual buttons (HERO and WEAPON) */
+    .dual-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem 2rem 0.8rem;
+      border-bottom: 1px solid rgba(0, 230, 250, 0.25);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      font-size: 2rem;
+      filter: drop-shadow(0 0 6px cyan);
+    }
+
+    .brand h1 {
+      font-size: 1.7rem;
+      background: linear-gradient(135deg, #d6f0ff, #5bc0ff);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      letter-spacing: -0.3px;
+    }
+
+    /* top right dual action buttons (HERO and WEAPON) */
+    .action-dots {
+      display: flex;
+      gap: 1rem;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 0.4rem 1rem;
+      border-radius: 60px;
+      backdrop-filter: blur(8px);
+      border: 0.5px solid rgba(0, 255, 255, 0.3);
+    }
+
+    .top-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      padding: 0.2rem 1rem;
+      border-radius: 50px;
+      background: rgba(20, 40, 65, 0.6);
+    }
+
+    .top-btn:hover {
+      background: rgba(0, 255, 255, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .btn-circle {
+      width: 48px;
+      height: 48px;
+      background: radial-gradient(circle at 30% 30%, #1f3a4b, #0a1622);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      box-shadow: 0 0 8px rgba(0, 230, 250, 0.6);
+      border: 1px solid rgba(0, 230, 250, 0.7);
+    }
+
+    .top-btn span:last-child {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #9dd9ff;
+      letter-spacing: 0.5px;
+    }
+
+    /* main arena */
+    .arena {
+      padding: 1.5rem 2rem 2rem;
+    }
+
+    /* dynamic gallery sections */
+    .gallery-section {
+      margin-bottom: 2rem;
+      transition: all 0.2s;
+    }
+
+    .section-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: #6ea8fe;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-left: 3px solid cyan;
+      padding-left: 12px;
+    }
+
+    .grid-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem;
+      max-height: 280px;
+      overflow-y: auto;
+      padding: 0.5rem 0.2rem;
+      scrollbar-width: thin;
+    }
+
+    .hero-card, .weapon-card {
+      background: rgba(10, 25, 45, 0.7);
+      border-radius: 1.5rem;
+      padding: 0.7rem 0.5rem 0.5rem;
+      text-align: center;
+      cursor: pointer;
+      width: 100px;
+      transition: all 0.2s;
+      border: 1px solid rgba(72, 180, 255, 0.3);
+      backdrop-filter: blur(4px);
+    }
+
+    .hero-card:hover, .weapon-card:hover {
+      transform: translateY(-5px);
+      border-color: cyan;
+      background: rgba(0, 60, 100, 0.7);
+    }
+
+    .hero-card.selected, .weapon-card.selected {
+      border: 2px solid #0ff;
+      box-shadow: 0 0 14px rgba(0, 255, 255, 0.6);
+      background: rgba(0, 80, 120, 0.8);
+    }
+
+    .animated-icon {
+      font-size: 3.2rem;
+      display: inline-block;
+      filter: drop-shadow(0 4px 6px black);
+      transition: transform 0.2s;
+    }
+
+    .hero-card:hover .animated-icon {
+      transform: scale(1.08) rotate(3deg);
+    }
+
+    .weapon-card:hover .animated-icon {
+      transform: scale(1.08) rotate(5deg);
+    }
+
+    .item-name {
+      font-size: 0.7rem;
+      font-weight: 600;
+      margin-top: 5px;
+      color: #cae9ff;
+    }
+
+    .item-sub {
+      font-size: 0.55rem;
+      opacity: 0.7;
+      color: #9ac2e0;
+    }
+
+    /* preview panel (final selection) */
+    .final-preview {
+      background: linear-gradient(135deg, rgba(0, 30, 55, 0.8), rgba(0, 10, 25, 0.9));
+      border-radius: 1.8rem;
+      padding: 1.2rem;
+      margin: 1rem 0 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      border: 1px solid rgba(0, 255, 200, 0.5);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+
+    .hero-preview-card {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .preview-avatar {
+      font-size: 3.5rem;
+      background: #07121f;
+      padding: 0.3rem;
+      border-radius: 60px;
+      box-shadow: 0 0 12px cyan;
+    }
+
+    .preview-details h3 {
+      font-size: 1.4rem;
+      color: white;
+    }
+
+    .preview-details p {
+      font-size: 0.7rem;
+      color: #7bc3ff;
+    }
+
+    .weapon-preview-card {
+      flex: 1;
+      min-width: 170px;
+      background: rgba(0, 0, 0, 0.5);
+      border-radius: 1.2rem;
+      padding: 0.7rem 1rem;
+      border-left: 3px solid #ffae42;
+    }
+
+    .weapon-preview-name {
+      font-weight: 800;
+      font-size: 1.1rem;
+      background: linear-gradient(135deg, #ffd966, #ffae42);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .weapon-preview-stat {
+      font-size: 0.7rem;
+      color: #ffcd94;
+    }
+
+    /* action row: random hero & random weapon buttons below */
+    .random-actions {
+      display: flex;
+      justify-content: center;
+      gap: 1.2rem;
+      margin: 0.5rem 0 1.2rem;
+      flex-wrap: wrap;
+    }
+
+    .rand-btn {
+      background: linear-gradient(95deg, #1f3e54, #0f283b);
+      border: 1px solid #48bbff;
+      padding: 0.7rem 1.6rem;
+      border-radius: 3rem;
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: #e2f0ff;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: inherit;
+    }
+
+    .rand-btn:hover {
+      background: #2a577a;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+    }
+
+    /* start button (big & glorious) */
+    .start-game-container {
+      display: flex;
+      justify-content: center;
+      margin: 0.8rem 0 1rem;
+    }
+
+    .btn-start-final {
+      background: linear-gradient(105deg, #1e8b5e, #0d5a3c);
+      border: none;
+      padding: 1rem 2.8rem;
+      border-radius: 3rem;
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: white;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: inherit;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      letter-spacing: 1px;
+    }
+
+    .btn-start-final:active {
+      transform: scale(0.97);
+    }
+
+    /* final result modal style (in-page display) */
+    .final-result {
+      margin-top: 1rem;
+      background: rgba(0, 20, 30, 0.9);
+      border-radius: 1.5rem;
+      padding: 1rem;
+      text-align: center;
+      border: 1px solid gold;
+      animation: glowPulse 1s ease;
+    }
+
+    @keyframes glowPulse {
+      0% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.4); }
+      70% { box-shadow: 0 0 0 12px rgba(255, 215, 0, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); }
+    }
+
+    .result-heroic {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #ffecb3;
+    }
+
+    .footer {
+      padding: 0.8rem;
+      text-align: center;
+      font-size: 0.6rem;
+      color: #4f7a9e;
+      border-top: 1px solid rgba(0, 255, 255, 0.1);
+    }
+
+    /* scroll customization */
+    .grid-container::-webkit-scrollbar {
+      width: 4px;
+    }
+    .grid-container::-webkit-scrollbar-track {
+      background: #0a1424;
+      border-radius: 10px;
+    }
+    .grid-container::-webkit-scrollbar-thumb {
+      background: #2c6e9e;
+      border-radius: 10px;
+    }
+
+    @media (max-width: 680px) {
+      .arena {
+        padding: 1rem;
+      }
+      .hero-card, .weapon-card {
+        width: 80px;
+      }
+      .animated-icon {
+        font-size: 2.5rem;
+      }
+      .btn-circle {
+        width: 40px;
+        height: 40px;
+        font-size: 1.3rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="game-hub">
+  <div class="dual-header">
+    <div class="brand">
+      <div class="brand-icon">⚔️🏆</div>
+      <h1>RealmForge</h1>
+    </div>
+    <!-- TOP RIGHT: HERO and WEAPON buttons (show galleries) -->
+    <div class="action-dots">
+      <div class="top-btn" id="showHeroesBtn">
+        <div class="btn-circle">🛡️</div>
+        <span>HEROES</span>
+      </div>
+      <div class="top-btn" id="showWeaponsBtn">
+        <div class="btn-circle">⚔️</div>
+        <span>WEAPONS</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="arena">
+    <!-- Dynamic Galleries: Heroes & Weapons (toggle visibility) -->
+    <div id="heroesGallery" class="gallery-section" style="display: block;">
+      <div class="section-title">
+        <span>✦ LEGENDARY HEROES ✦</span>
+      </div>
+      <div class="grid-container" id="heroesGrid"></div>
+    </div>
+
+    <div id="weaponsGallery" class="gallery-section" style="display: none;">
+      <div class="section-title">
+        <span>✦ MYTHIC WEAPONS ✦</span>
+      </div>
+      <div class="grid-container" id="weaponsGrid"></div>
+    </div>
+
+    <!-- Final preview panel: shows selected hero & weapon -->
+    <div class="final-preview" id="finalPreview">
+      <div class="hero-preview-card">
+        <div class="preview-avatar" id="finalHeroEmoji">🧙</div>
+        <div class="preview-details">
+          <h3 id="finalHeroName">No Hero</h3>
+          <p id="finalHeroDesc">choose a champion</p>
+        </div>
+      </div>
+      <div class="weapon-preview-card">
+        <div class="weapon-preview-name" id="finalWeaponName">???</div>
+        <div class="weapon-preview-stat" id="finalWeaponDetail">⚡ no weapon</div>
+        <div style="font-size:0.65rem; color:#b8dcff;" id="finalWeaponEffect">— select armament —</div>
+      </div>
+    </div>
+
+    <!-- Two extra buttons: Random Hero & Random Weapon (below preview) -->
+    <div class="random-actions">
+      <button class="rand-btn" id="randomHeroBtn">🎲 RANDOM HERO</button>
+      <button class="rand-btn" id="randomWeaponBtn">🎲 RANDOM WEAPON</button>
+    </div>
+
+    <!-- START GAME BUTTON (triggers final showdown display) -->
+    <div class="start-game-container">
+      <button class="btn-start-final" id="startFinalBtn">▶ START YOUR LEGEND</button>
+    </div>
+
+    <!-- Final result message (shown after start) - NO SCROLL LOG -->
+    <div id="finalResultMessage" style="min-height: 70px;"></div>
+  </div>
+  <div class="footer">
+    🎮 click HEROES or WEAPONS (top right) | pick your champion & armament | press START
+  </div>
+</div>
+
+<script>
+  // ---------- HERO DATABASE (animated characters)
+  const HEROES = [
+    { id: 0, name: "Emberblade", emoji: "⚔️🔥", type: "pyro knight", lore: "flame cyclone" },
+    { id: 1, name: "Shadowpaw", emoji: "🐺🌙", type: "lunar ranger", lore: "night stalker" },
+    { id: 2, name: "Frostweaver", emoji: "❄️🧙", type: "cryomancer", lore: "ice age" },
+    { id: 3, name: "Stormforged", emoji: "⚡🤖", type: "thunder golem", lore: "lightning fists" },
+    { id: 4, name: "Mysticbloom", emoji: "🌸✨", type: "fey enchanter", lore: "verdant surge" },
+    { id: 5, name: "Dreadhorn", emoji: "🦬💀", type: "chaos brute", lore: "titan smash" },
+    { id: 6, name: "Voidscribe", emoji: "📜🕳️", type: "abyss mage", lore: "eldritch sigil" },
+    { id: 7, name: "Sunscale", emoji: "🐉☀️", type: "dragonkin", lore: "solar breath" },
+    { id: 8, name: "Nightsong", emoji: "🎶🌙", type: "bard specter", lore: "elegy of blades" },
+    { id: 9, name: "Ironwill", emoji: "🛡️⚙️", type: "colossus", lore: "unyielding shield" }
+  ];
+
+  // WEAPON ARSENAL
+  const WEAPONS = [
+    { id: 0, name: "Dragon's Wrath", damage: "2d8+4", desc: "explosive fury", emoji: "🐉🔥" },
+    { id: 1, name: "Moonlight Rapier", damage: "1d10+2", desc: "silver elegance", emoji: "🌙⚔️" },
+    { id: 2, name: "Thunderclap Maul", damage: "2d6+3", desc: "sonic boom", emoji: "🔨⚡" },
+    { id: 3, name: "Frostfang Dagger", damage: "1d8+1", desc: "chilling precision", emoji: "❄️🗡️" },
+    { id: 4, name: "Soul Reaver", damage: "2d6+2", desc: "life leech", emoji: "💀🔪" },
+    { id: 5, name: "Arcane Catalyst", damage: "1d12+1", desc: "magic burst", emoji: "🔮✨" },
+    { id: 6, name: "Venomspike", damage: "1d10+2", desc: "poison dot", emoji: "🐍💚" },
+    { id: 7, name: "Celestial Bow", damage: "1d8+3", desc: "radiant arrow", emoji: "🏹🌟" },
+    { id: 8, name: "Vortex Slicer", damage: "2d6+1", desc: "dimensional tear", emoji: "🌀🗡️" },
+    { id: 9, name: "Oblivion Staff", damage: "1d12+3", desc: "void blast", emoji: "🌑🔮" }
+  ];
+
+  // DOM elements
+  const heroesGrid = document.getElementById('heroesGrid');
+  const weaponsGrid = document.getElementById('weaponsGrid');
+  const heroesGalleryDiv = document.getElementById('heroesGallery');
+  const weaponsGalleryDiv = document.getElementById('weaponsGallery');
+  const showHeroesBtn = document.getElementById('showHeroesBtn');
+  const showWeaponsBtn = document.getElementById('showWeaponsBtn');
+  const randomHeroBtn = document.getElementById('randomHeroBtn');
+  const randomWeaponBtn = document.getElementById('randomWeaponBtn');
+  const startFinalBtn = document.getElementById('startFinalBtn');
+  const finalHeroEmoji = document.getElementById('finalHeroEmoji');
+  const finalHeroName = document.getElementById('finalHeroName');
+  const finalHeroDesc = document.getElementById('finalHeroDesc');
+  const finalWeaponName = document.getElementById('finalWeaponName');
+  const finalWeaponDetail = document.getElementById('finalWeaponDetail');
+  const finalWeaponEffect = document.getElementById('finalWeaponEffect');
+  const finalResultDiv = document.getElementById('finalResultMessage');
+
+  // State
+  let selectedHero = null;
+  let selectedWeapon = null;
+
+  // Helper: update final preview UI
+  function updateFinalPreview() {
+    if (selectedHero) {
+      finalHeroEmoji.textContent = selectedHero.emoji;
+      finalHeroName.textContent = selectedHero.name;
+      finalHeroDesc.textContent = `${selectedHero.type} · ${selectedHero.lore}`;
+    } else {
+      finalHeroEmoji.textContent = "🧙";
+      finalHeroName.textContent = "No Hero";
+      finalHeroDesc.textContent = "choose a champion";
+    }
+
+    if (selectedWeapon) {
+      finalWeaponName.textContent = `${selectedWeapon.emoji} ${selectedWeapon.name}`;
+      finalWeaponDetail.textContent = `💥 ${selectedWeapon.damage}`;
+      finalWeaponEffect.textContent = selectedWeapon.desc;
+    } else {
+      finalWeaponName.textContent = "???";
+      finalWeaponDetail.textContent = "⚡ no weapon";
+      finalWeaponEffect.textContent = "— select armament —";
+    }
+  }
+
+  // render heroes grid
+  function renderHeroes() {
+    heroesGrid.innerHTML = '';
+    HEROES.forEach(hero => {
+      const card = document.createElement('div');
+      card.className = 'hero-card';
+      if (selectedHero && selectedHero.id === hero.id) card.classList.add('selected');
+      card.innerHTML = `
+        <div class="animated-icon">${hero.emoji}</div>
+        <div class="item-name">${hero.name}</div>
+        <div class="item-sub">${hero.type}</div>
+      `;
+      card.addEventListener('click', () => {
+        selectedHero = hero;
+        renderHeroes();   // re-render to update selection highlight
+        renderWeapons();  // keep weapon highlight consistent
+        updateFinalPreview();
+        // clear previous start result message
+        finalResultDiv.innerHTML = '';
+      });
+      heroesGrid.appendChild(card);
+    });
+  }
+
+  // render weapons grid
+  function renderWeapons() {
+    weaponsGrid.innerHTML = '';
+    WEAPONS.forEach(weapon => {
+      const card = document.createElement('div');
+      card.className = 'weapon-card';
+      if (selectedWeapon && selectedWeapon.id === weapon.id) card.classList.add('selected');
+      card.innerHTML = `
+        <div class="animated-icon">${weapon.emoji}</div>
+        <div class="item-name">${weapon.name}</div>
+        <div class="item-sub">${weapon.damage}</div>
+      `;
+      card.addEventListener('click', () => {
+        selectedWeapon = weapon;
+        renderWeapons();
+        renderHeroes();
+        updateFinalPreview();
+        finalResultDiv.innerHTML = '';
+      });
+      weaponsGrid.appendChild(card);
+    });
+  }
+
+  // random hero selector
+  function selectRandomHero() {
+    const randomIndex = Math.floor(Math.random() * HEROES.length);
+    selectedHero = HEROES[randomIndex];
+    renderHeroes();
+    renderWeapons();
+    updateFinalPreview();
+    finalResultDiv.innerHTML = '';
+    // optional subtle visual feedback
+    const msgDiv = document.createElement('div');
+    msgDiv.className = 'final-result';
+    msgDiv.style.background = 'rgba(0,255,200,0.1)';
+    msgDiv.style.padding = '0.5rem';
+    msgDiv.style.borderRadius = '1rem';
+    msgDiv.style.fontSize = '0.75rem';
+    msgDiv.innerHTML = `✨ Random fate: ${selectedHero.name} appears! ✨`;
+    finalResultDiv.appendChild(msgDiv);
+    setTimeout(() => { if (finalResultDiv.firstChild === msgDiv) msgDiv.remove(); }, 1800);
+  }
+
+  // random weapon selector
+  function selectRandomWeapon() {
+    const randomIndex = Math.floor(Math.random() * WEAPONS.length);
+    selectedWeapon = WEAPONS[randomIndex];
+    renderWeapons();
+    renderHeroes();
+    updateFinalPreview();
+    finalResultDiv.innerHTML = '';
+    const msgDiv = document.createElement('div');
+    msgDiv.className = 'final-result';
+    msgDiv.style.background = 'rgba(255,200,100,0.1)';
+    msgDiv.style.padding = '0.5rem';
+    msgDiv.style.borderRadius = '1rem';
+    msgDiv.style.fontSize = '0.75rem';
+    msgDiv.innerHTML = `⚡ Random weapon: ${selectedWeapon.name} materializes! ⚡`;
+    finalResultDiv.appendChild(msgDiv);
+    setTimeout(() => { if (finalResultDiv.firstChild === msgDiv) msgDiv.remove(); }, 1800);
+  }
+
+  // START GAME: shows final character + weapon combo (epic reveal)
+  function startGameFinal() {
+    if (!selectedHero) {
+      const errorMsg = document.createElement('div');
+      errorMsg.className = 'final-result';
+      errorMsg.style.background = '#4a1a2e';
+      errorMsg.style.borderColor = '#ff7777';
+      errorMsg.innerHTML = '⚠️ No hero chosen! Select a hero from the HEROES gallery or use Random Hero.';
+      finalResultDiv.innerHTML = '';
+      finalResultDiv.appendChild(errorMsg);
+      return;
+    }
+    if (!selectedWeapon) {
+      const errorMsg = document.createElement('div');
+      errorMsg.className = 'final-result';
+      errorMsg.style.background = '#4a1a2e';
+      errorMsg.style.borderColor = '#ff7777';
+      errorMsg.innerHTML = '⚠️ No weapon equipped! Choose a weapon from WEAPONS gallery or use Random Weapon.';
+      finalResultDiv.innerHTML = '';
+      finalResultDiv.appendChild(errorMsg);
+      return;
+    }
+
+    // Epic final reveal (no scroll log)
+    const finalDisplay = document.createElement('div');
+    finalDisplay.className = 'final-result';
+    finalDisplay.style.background = 'linear-gradient(135deg, #1f3f2c, #0a2a1f)';
+    finalDisplay.style.border = '2px solid gold';
+    finalDisplay.style.padding = '1.2rem';
+    finalDisplay.innerHTML = `
+      <div style="font-size: 3rem; margin-bottom: 6px;">${selectedHero.emoji} ${selectedWeapon.emoji}</div>
+      <div class="result-heroic">⚔️ CHAMPION UNLEASHED ⚔️</div>
+      <div style="font-size: 1.1rem; font-weight: bold; margin: 8px 0;">${selectedHero.name} wields ${selectedWeapon.name}</div>
+      <div style="font-size: 0.8rem; color: #ffdfa5;">${selectedHero.type} · ${selectedHero.lore}</div>
+      <div style="font-size: 0.75rem; margin-top: 6px;">💥 Weapon power: ${selectedWeapon.damage} | ${selectedWeapon.desc}</div>
+      <div style="margin-top: 10px; font-size: 0.7rem;">🏆 The adventure begins! Your legend is forged.</div>
+    `;
+    finalResultDiv.innerHTML = '';
+    finalResultDiv.appendChild(finalDisplay);
+  }
+
+  // toggle galleries
+  function showHeroesOnly() {
+    heroesGalleryDiv.style.display = 'block';
+    weaponsGalleryDiv.style.display = 'none';
+  }
+
+  function showWeaponsOnly() {
+    heroesGalleryDiv.style.display = 'none';
+    weaponsGalleryDiv.style.display = 'block';
+  }
+
+  // Event Listeners
+  showHeroesBtn.addEventListener('click', showHeroesOnly);
+  showWeaponsBtn.addEventListener('click', showWeaponsOnly);
+  randomHeroBtn.addEventListener('click', selectRandomHero);
+  randomWeaponBtn.addEventListener('click', selectRandomWeapon);
+  startFinalBtn.addEventListener('click', startGameFinal);
+
+  // initial render & default selection (first hero and first weapon for friendly start)
+  selectedHero = HEROES[0];
+  selectedWeapon = WEAPONS[0];
+  renderHeroes();
+  renderWeapons();
+  updateFinalPreview();
+
+  // start with heroes gallery visible by default
+  showHeroesOnly();
+
+  // floating particles background
+  function createParticles() {
+    for (let i = 0; i < 40; i++) {
+      const p = document.createElement('div');
+      p.classList.add('particle');
+      const s = Math.random() * 12 + 3;
+      p.style.width = `${s}px`;
+      p.style.height = `${s}px`;
+      p.style.left = `${Math.random() * 100}%`;
+      p.style.animationDuration = `${Math.random() * 14 + 6}s`;
+      p.style.animationDelay = `${Math.random() * 9}s`;
+      p.style.opacity = Math.random() * 0.35;
+      document.body.appendChild(p);
+    }
+  }
+  createParticles();
+</script>
+</body>
+</html>

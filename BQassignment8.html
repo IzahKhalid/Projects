@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Psychological Research Survey</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Inter',sans-serif;
+}
+
+body{
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:url('https://images.pexels.com/photos/3312713/pexels-photo-3312713.jpeg') center/cover;
+}
+
+/* ✅ Smaller container */
+.container{
+  background:#fff;
+  padding:25px;
+  border-radius:14px;
+  width:90%;
+  max-width:520px;
+  box-shadow:0 12px 30px rgba(0,0,0,0.1);
+  transition:0.3s;
+}
+
+.container:hover{
+  transform:translateY(-4px);
+  box-shadow:0 20px 40px rgba(0,0,0,0.15);
+}
+
+/* Text */
+h1{
+  font-size:22px;
+  margin-bottom:8px;
+}
+
+.subtitle{
+  font-size:13px;
+  color:#666;
+  margin-bottom:15px;
+}
+
+/* Inputs */
+label{
+  display:block;
+  margin-top:10px;
+  font-weight:500;
+  font-size:13px;
+}
+
+input,select{
+  width:100%;
+  padding:8px;
+  margin-top:4px;
+  border-radius:8px;
+  border:1px solid #ccc;
+  transition:0.3s;
+}
+
+input:hover,select:hover{
+  border-color:#4a6cf7;
+  transform:scale(1.02);
+}
+
+/* Sections */
+.section{
+  display:none;
+  margin-top:15px;
+}
+
+.status{
+  margin-top:10px;
+  font-weight:600;
+  font-size:13px;
+}
+
+.adult{color:green;}
+.minor{color:#282dc6;}
+
+/* Buttons */
+button{
+  margin-top:12px;
+  padding:10px;
+  width:100%;
+  border:none;
+  border-radius:8px;
+  background:#4a6cf7;
+  color:white;
+  cursor:pointer;
+  transition:0.3s;
+  position:relative;
+  overflow:hidden;
+}
+
+button:hover{
+  transform:translateY(-2px);
+  box-shadow:0 8px 20px rgba(0,0,0,0.2);
+}
+
+/* Shine hover */
+button::after{
+  content:"";
+  position:absolute;
+  top:0;
+  left:-100%;
+  width:100%;
+  height:100%;
+  background:linear-gradient(120deg,transparent,rgba(255,255,255,0.5),transparent);
+  transition:0.5s;
+}
+
+button:hover::after{
+  left:100%;
+}
+
+/* Result */
+.result{
+  margin-top:15px;
+  padding:12px;
+  background:#f1f4ff;
+  border-left:4px solid #4a6cf7;
+  display:none;
+  font-size:13px;
+}
+
+/* Chart */
+canvas{
+  margin-top:15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h1>Psychological Research Survey</h1>
+<p class="subtitle">Assessing emotional and mental patterns across age groups</p>
+
+<label>Name</label>
+<input id="nameInput">
+
+<label>Age</label>
+<input type="number" id="ageInput">
+
+<div id="statusMsg" class="status"></div>
+
+<!-- 👶 Kids -->
+<div id="kidsSurvey" class="section">
+<h3>Child Emotional Assessment</h3>
+
+<label>Happiness Level</label>
+<select id="happy"><option>4</option><option>3</option><option>2</option><option>1</option></select>
+
+<label>Anger Frequency</label>
+<select id="anger"><option>4</option><option>3</option><option>2</option><option>1</option></select>
+
+<label>Fear/Worry</label>
+<select id="fear"><option>4</option><option>3</option><option>2</option><option>1</option></select>
+
+<label>Social Interaction</label>
+<select id="social"><option>4</option><option>3</option><option>2</option><option>1</option></select>
+
+<button onclick="submitKids()">Submit Survey</button>
+</div>
+
+<!-- 🧑 Adult -->
+<div id="adultSurvey" class="section">
+<h3>Adult Mental Health Assessment</h3>
+
+<label>Stress Level</label>
+<select id="stress"><option>4</option><option>3</option><option>2</option><option>1</option></select>
+
+<label>Emotional Exhaustion</label>
+<select id="exhaust"><option>4</option><option>3</option><option>2</option><option>1</option></select>
+
+<label>Life Satisfaction</label>
+<select id="satisfy"><option>4</option><option>3</option><option>2</option><option>1</option></select>
+
+<label>Anxiety</label>
+<select id="anxiety"><option>4</option><option>3</option><option>2</option><option>1</option></select>
+
+<button onclick="submitAdult()">Submit Survey</button>
+</div>
+
+<div id="resultBox" class="result"></div>
+
+<canvas id="chart"></canvas>
+
+<button onclick="downloadCSV()">Download Data (CSV)</button>
+<button onclick="clearAll()">Reset</button>
+
+</div>
+
+<script>
+const ageInput=document.getElementById("ageInput");
+const statusMsg=document.getElementById("statusMsg");
+const kidsSurvey=document.getElementById("kidsSurvey");
+const adultSurvey=document.getElementById("adultSurvey");
+const resultBox=document.getElementById("resultBox");
+
+let dataStore=[];
+let chart;
+
+// Age Logic
+ageInput.addEventListener("input",()=>{
+  let age=parseInt(ageInput.value);
+
+  kidsSurvey.style.display="none";
+  adultSurvey.style.display="none";
+  resultBox.style.display="none";
+
+  if(!ageInput.value){
+    statusMsg.textContent="";
+  }
+  else if(age>=18){
+    statusMsg.textContent="Adult Participant";
+    statusMsg.className="status adult";
+    adultSurvey.style.display="block";
+  }else{
+    statusMsg.textContent="Minor Participant";
+    statusMsg.className="status minor";
+    kidsSurvey.style.display="block";
+  }
+});
+
+// Score Analysis
+function analyze(score){
+  if(score>=14) return "High";
+  if(score>=9) return "Moderate";
+  return "Low";
+}
+
+// Chart update
+function updateChart(){
+  let kids=0, adults=0;
+
+  dataStore.forEach(d=>{
+    if(d.group==="Child") kids+=d.score;
+    else adults+=d.score;
+  });
+
+  if(chart) chart.destroy();
+
+  chart=new Chart(document.getElementById("chart"),{
+    type:"bar",
+    data:{
+      labels:["Children","Adults"],
+      datasets:[{
+        label:"Total Scores",
+        data:[kids,adults]
+      }]
+    }
+  });
+}
+
+// Submit Kids
+function submitKids(){
+  let score=+happy.value+ +anger.value+ +fear.value+ +social.value;
+  let level=analyze(score);
+
+  dataStore.push({name:nameInput.value,group:"Child",score,level});
+
+  resultBox.style.display="block";
+  resultBox.innerHTML=`
+    <strong>Score:</strong> ${score}<br>
+    <strong>Emotional State:</strong> ${level}
+  `;
+
+  updateChart();
+}
+
+// Submit Adult
+function submitAdult(){
+  let score=+stress.value+ +exhaust.value+ +satisfy.value+ +anxiety.value;
+  let level=analyze(score);
+
+  dataStore.push({name:nameInput.value,group:"Adult",score,level});
+
+  resultBox.style.display="block";
+  resultBox.innerHTML=`
+    <strong>Score:</strong> ${score}<br>
+    <strong>Mental State:</strong> ${level}
+  `;
+
+  updateChart();
+}
+
+// CSV Download
+function downloadCSV(){
+  let csv="Name,Group,Score,Level\n";
+
+  dataStore.forEach(r=>{
+    csv+=`${r.name},${r.group},${r.score},${r.level}\n`;
+  });
+
+  let blob=new Blob([csv],{type:"text/csv"});
+  let a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="research_data.csv";
+  a.click();
+}
+
+// Reset
+function clearAll(){
+  location.reload();
+}
+</script>
+
+</body>
+</html>

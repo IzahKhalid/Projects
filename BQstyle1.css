@@ -1,0 +1,106 @@
+/* Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Body */
+body {
+    font-family: 'Georgia', serif;
+    line-height: 1.8;
+    background: #fdf6f0;
+    color: #3e3e3e;
+    padding: 0 20px;
+}
+
+/* Navbar */
+.navbar {
+    max-width: 1100px;
+    margin: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #fdf6f0; 
+    background: #7b5e57;
+    padding: 20px 0;
+    margin-bottom: 25px;
+}
+
+.navbar h1 {
+    color: #fff;
+    letter-spacing: 1px;
+}
+
+/* Nav links */
+.nav-links {
+    list-style: none;
+    display: flex;
+    gap: 20px;
+}
+ 
+header{
+      padding: 15px;
+    margin-top: 25px;
+    padding-block:#5a3e36 ;
+}
+
+h2{
+    color: #5a3e36;
+    background-color: #fffaf5;     /* matches section bg, looks like outline */
+}
+.nav-links a {
+    color: #fceee3;
+    text-decoration: none;
+    padding: 6px 12px;
+    border-radius: 5px;
+    transition: background 0.3s ease, color 0.3s ease;
+}
+
+/* ✅ Simple warm hover */
+.nav-links a:hover {
+    background: #d8a48f;
+    color: #fff;
+}
+
+/* Layout */
+main {
+    display: grid;
+    grid-template-columns: 3fr 1fr;
+    gap: 25px;
+    max-width: 1100px;
+    margin: auto;
+}
+
+/* Sections */
+section {
+    background: #fffaf5;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-left: 5px solid #d8a48f;
+    border-radius: 6px;
+}
+
+/* Aside */
+aside {
+    max-width: 1100px;
+    margin: 20px auto;
+    background: #f3e5dc;
+    padding: 20px;
+    border-radius: 6px;
+    border: 1px solid #e0cfc2;
+}
+
+aside h3 {
+    color: #7b5e57;
+    margin-bottom: 10px;
+}
+
+/* Footer */
+footer {
+    text-align: center;
+    padding: 15px;
+    margin-top: 25px;
+    background: #7b5e57;
+    color: #fff;
+}

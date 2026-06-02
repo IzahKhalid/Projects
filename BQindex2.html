@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Story Box Model Example</title>
+    <style>
+        /* Basic body styling */
+body {
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 25px;
+    background-image: url(https://images.unsplash.com/photo-1637066422146-a4461a74f096?q=80&w=1969&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D);    
+    background-position: center;
+}
+
+/* Story card styling */
+.story-card {
+    width: 300px;              /* Content width */
+    padding: 20px;             /* Space inside the box (between content and border) */
+    border: 5px solid #ff6600; /* Border around the box */
+    margin: 20px;              /* Space outside the box */
+    background-color: #fff;    /* Box background */
+}
+
+/* Heading inside the story card */
+.story-card h2 {
+    margin-top: 0;             /* Removes extra space above the heading */
+    color: #ff6600;
+}
+
+/* Paragraphs inside the story card */
+.story-card p {
+    line-height: 1.5;
+    margin-bottom: 10px;
+}
+    </style>
+</head>
+<body>
+    <div class="story-card">
+        <h2>The Brave Little Fox</h2>
+        <p>Once upon a time, in a deep green forest, a little fox decided to explore the world beyond its home.</p>
+        <p>With courage in its heart, it ventured far and wide, learning valuable lessons along the way.</p>
+  </div>
+</body>
+</html>

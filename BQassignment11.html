@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PASSERIE Bakery</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Poppins,sans-serif;
+}
+
+html{
+scroll-behavior:smooth;
+}
+
+body{
+background:#fff7f6;
+color:#2b2b2b;
+}
+
+/* HEADER */
+header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:16px 50px;
+background:white;
+position:sticky;
+top:0;
+z-index:1000;
+box-shadow:0 6px 25px rgba(0,0,0,0.06);
+}
+
+.logo{
+font-size:26px;
+font-weight:800;
+color:#e45a5a;
+}
+
+nav a{
+margin:0 12px;
+text-decoration:none;
+color:#555;
+font-weight:500;
+position:relative;
+}
+
+nav a::after{
+content:"";
+position:absolute;
+left:0;
+bottom:-5px;
+width:0%;
+height:2px;
+background:#e45a5a;
+transition:0.3s;
+}
+
+nav a:hover::after{
+width:100%;
+}
+
+.cart-icon{
+cursor:pointer;
+position:relative;
+font-size:20px;
+}
+
+.cart-count{
+position:absolute;
+top:-8px;
+right:-10px;
+background:#e45a5a;
+color:white;
+font-size:11px;
+padding:3px 6px;
+border-radius:50%;
+}
+
+/* HERO */
+.hero{
+height:88vh;
+display:flex;
+align-items:center;
+padding:0 60px;
+background:url("https://images.unsplash.com/photo-1578985545062-69928b1d9587") center/cover no-repeat;
+color:white;
+position:relative;
+}
+
+.hero::before{
+content:"";
+position:absolute;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.45);
+}
+
+.hero h1{
+position:relative;
+z-index:2;
+font-size:56px;
+}
+
+/* SECTIONS */
+.menu,.reviews{
+padding:60px;
+max-width:1200px;
+margin:auto;
+}
+
+/* PRODUCTS */
+.products{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+gap:25px;
+}
+
+.card{
+background:white;
+padding:15px;
+border-radius:18px;
+text-align:center;
+box-shadow:0 10px 25px rgba(0,0,0,0.08);
+transition:0.3s;
+}
+
+.card:hover{
+transform:translateY(-10px);
+box-shadow:0 18px 40px rgba(0,0,0,0.15);
+}
+
+.img-box{
+height:160px;
+overflow:hidden;
+border-radius:12px;
+}
+
+.img-box img{
+width:100%;
+height:100%;
+object-fit:cover;
+transition:0.3s;
+}
+
+.card:hover img{
+transform:scale(1.1);
+}
+
+.btn{
+margin-top:10px;
+padding:10px 14px;
+border:none;
+background:#e45a5a;
+color:white;
+border-radius:10px;
+cursor:pointer;
+transition:0.3s;
+}
+
+.btn:hover{
+background:#c93f3f;
+transform:scale(1.05);
+}
+
+/* CART */
+.cart{
+position:fixed;
+top:0;
+right:-380px;
+width:340px;
+height:100%;
+background:white;
+box-shadow:-10px 0 30px rgba(0,0,0,0.25);
+padding:20px;
+transition:0.4s;
+z-index:2000;
+}
+
+.cart.active{
+right:0;
+}
+
+.cart-header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:15px;
+}
+
+.close{
+font-size:22px;
+cursor:pointer;
+}
+
+.cart-item{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin:12px 0;
+}
+
+.qty-btn{
+border:none;
+background:#eee;
+padding:3px 7px;
+margin:0 2px;
+cursor:pointer;
+border-radius:5px;
+}
+
+.qty-btn:hover{
+background:#ddd;
+}
+
+.checkout-btn{
+margin-top:20px;
+width:100%;
+padding:12px;
+border:none;
+background:#e45a5a;
+color:white;
+border-radius:12px;
+cursor:pointer;
+font-weight:600;
+transition:0.3s;
+}
+
+.checkout-btn:hover{
+background:#28a745;
+transform:scale(1.05);
+}
+
+/* OVERLAY */
+.overlay{
+position:fixed;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.4);
+opacity:0;
+visibility:hidden;
+transition:0.3s;
+z-index:1500;
+}
+
+.overlay.active{
+opacity:1;
+visibility:visible;
+}
+
+/* REVIEWS */
+.review-container{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:25px;
+}
+
+.review-box{
+background:white;
+padding:20px;
+border-radius:15px;
+box-shadow:0 10px 25px rgba(0,0,0,0.08);
+height:400px;
+overflow:auto;
+}
+
+.post{
+padding:10px;
+border-bottom:1px solid #eee;
+cursor:pointer;
+transition:0.3s;
+}
+
+.post:hover{
+background:#fff1f1;
+transform:translateX(5px);
+}
+
+.comment{
+padding:10px;
+border-bottom:1px solid #eee;
+}
+
+/* FOOTER */
+.footer{
+background:#e45a5a;
+color:white;
+padding:40px;
+text-align:center;
+margin-top:50px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">PASSERIE</div>
+
+<nav>
+<a href="#home">Home</a>
+<a href="#menu">Menu</a>
+<a href="#reviews">Reviews</a>
+</nav>
+
+<div class="cart-icon" onclick="toggleCart()">
+🛒 <span id="cartCount" class="cart-count">0</span>
+</div>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="home">
+<h1>Artisan Cakes</h1>
+</section>
+
+<!-- PRODUCTS -->
+<section class="menu" id="menu">
+<h2>Our Menu</h2><br>
+<div class="products" id="products"></div>
+</section>
+
+<!-- REVIEWS -->
+<section class="reviews" id="reviews">
+<h2>Customer Reviews</h2><br>
+
+<div class="review-container">
+<div class="review-box" id="posts"></div>
+<div class="review-box" id="comments">Click a review</div>
+</div>
+</section>
+
+<!-- CART -->
+<div class="cart" id="cart">
+<div class="cart-header">
+<h2>Your Cart</h2>
+<span class="close" onclick="toggleCart()">×</span>
+</div>
+
+<div id="cartItems"></div>
+
+<h3>Total: $<span id="total">0</span></h3>
+
+<button class="checkout-btn" onclick="checkout()">Checkout</button>
+</div>
+
+<div class="overlay" id="overlay" onclick="toggleCart()"></div>
+
+<div class="footer">© 2026 PASSERIE Bakery 🍰</div>
+
+<script>
+
+/* PRODUCTS */
+let products=[
+{name:"Chocolate Cake",price:12,img:"https://images.unsplash.com/photo-1542826438-bd32f43d626f"},
+{name:"Strawberry Cake",price:10,img:"https://images.unsplash.com/photo-1565958011703-44f9829ba187"},
+{name:"Brownie",price:8,img:"https://images.unsplash.com/photo-1606313564200-e75d5e30476c"}
+];
+
+let cart={};
+
+/* CART */
+function render(){
+let html="";
+products.forEach(p=>{
+html+=`
+<div class="card">
+<div class="img-box"><img src="${p.img}"></div>
+<h3>${p.name}</h3>
+<p>$${p.price}</p>
+<button class="btn" onclick="add('${p.name}',${p.price})">Add to Cart</button>
+</div>`;
+});
+document.getElementById("products").innerHTML=html;
+}
+
+function add(name,price){
+if(cart[name]) cart[name].qty++;
+else cart[name]={price,qty:1};
+updateCart();
+}
+
+function inc(name){cart[name].qty++;updateCart();}
+function dec(name){
+cart[name].qty--;
+if(cart[name].qty<=0) delete cart[name];
+updateCart();
+}
+
+function updateCart(){
+let total=0,count=0,html="";
+
+for(let i in cart){
+total+=cart[i].price*cart[i].qty;
+count+=cart[i].qty;
+
+html+=`
+<div class="cart-item">
+<span>${i}</span>
+<div>
+<button class="qty-btn" onclick="dec('${i}')">-</button>
+${cart[i].qty}
+<button class="qty-btn" onclick="inc('${i}')">+</button>
+</div>
+<span>$${cart[i].price*cart[i].qty}</span>
+</div>`;
+}
+
+document.getElementById("cartItems").innerHTML=html;
+document.getElementById("total").innerText=total;
+document.getElementById("cartCount").innerText=count;
+}
+
+function toggleCart(){
+document.getElementById("cart").classList.toggle("active");
+document.getElementById("overlay").classList.toggle("active");
+}
+
+function checkout(){
+cart={};
+updateCart();
+toggleCart();
+alert("🎉 Order placed successfully!");
+}
+
+/* REVIEWS + USER COMMENTS */
+const postsEl=document.getElementById("posts");
+const commentsEl=document.getElementById("comments");
+
+const names=["Emma","Liam","Olivia","Noah","Ava","James","Sophia"];
+const commentsText=["Amazing cake!","Loved it!","Very fresh!","Highly recommended!","Will buy again!"];
+
+let userComments={};
+
+async function loadPosts(){
+postsEl.innerHTML="Loading...";
+
+let res=await fetch("https://jsonplaceholder.typicode.com/posts");
+let data=await res.json();
+
+postsEl.innerHTML="";
+
+data.slice(0,10).forEach(p=>{
+let div=document.createElement("div");
+div.className="post";
+div.innerHTML="<b>Bakery Review</b><p>Click to view & comment</p>";
+div.onclick=()=>loadComments(p.id);
+postsEl.appendChild(div);
+});
+}
+
+async function loadComments(id){
+commentsEl.innerHTML="Loading...";
+
+let res=await fetch(`https://jsonplaceholder.typicode.com/posts/${id}/comments`);
+let data=await res.json();
+
+commentsEl.innerHTML=`
+<h3>Comments</h3>
+
+<div id="list"></div>
+
+<br>
+
+<input id="input" placeholder="Write comment..."
+style="width:100%;padding:8px;border:1px solid #ddd;border-radius:8px;">
+
+<button onclick="addComment(${id})"
+style="margin-top:10px;width:100%;padding:10px;background:#e45a5a;color:white;border:none;border-radius:8px;cursor:pointer;">
+Add Comment
+</button>
+`;
+
+let list=document.getElementById("list");
+
+/* API COMMENTS */
+data.forEach((c,i)=>{
+let div=document.createElement("div");
+div.className="comment";
+div.innerHTML=`<b>${names[i%names.length]}</b><p>${commentsText[i%commentsText.length]}</p>`;
+list.appendChild(div);
+});
+
+/* USER COMMENTS */
+if(userComments[id]){
+userComments[id].forEach(c=>{
+let div=document.createElement("div");
+div.className="comment";
+div.innerHTML=`<b>You</b><p>${c}</p>`;
+list.appendChild(div);
+});
+}
+}
+
+function addComment(id){
+let input=document.getElementById("input");
+let text=input.value.trim();
+
+if(!text) return;
+
+if(!userComments[id]) userComments[id]=[];
+
+userComments[id].push(text);
+input.value="";
+
+loadComments(id);
+}
+
+/* INIT */
+render();
+updateCart();
+loadPosts();
+
+</script>
+
+</body>
+</html>

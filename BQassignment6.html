@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>alive-Life Intelligence</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    display: flex;
+    background: linear-gradient(135deg, #1f1c2c, #928dab);
+    color: white;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 230px;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(15px);
+    height: 100vh;
+    padding: 25px;
+}
+
+.sidebar h2 { margin-bottom: 40px; }
+
+.sidebar li {
+    list-style: none;
+    margin: 18px 0;
+    opacity: 0.7;
+    cursor: pointer;
+}
+
+.sidebar li:hover { opacity: 1; }
+
+/* MAIN */
+.main { flex: 1; padding: 25px; }
+
+/* SECTIONS */
+.section { display: none; }
+.active { display: block; }
+
+/* HEADER */
+.header {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+input, textarea {
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+}
+
+button {
+    padding: 10px 20px;
+    background: linear-gradient(45deg, #ff9a9e, #fad0c4);
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+}
+
+/* CARD */
+.card {
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 20px;
+    margin-top: 15px;
+}
+
+/* CIRCLE */
+.circle {
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    margin: auto;
+    position: relative;
+    background: conic-gradient(#ff9a9e 0%, #444 0%);
+}
+
+.circle::before {
+    content: "";
+    position: absolute;
+    width: 150px;
+    height: 150px;
+    background: #1f1c2c;
+    border-radius: 50%;
+    top: 20px;
+    left: 20px;
+}
+
+.circle-text {
+    position: absolute;
+    width: 100%;
+    top: 60px;
+    text-align: center;
+}
+
+/* ROW */
+.row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px;
+}
+
+/* TASK / JOURNAL */
+.task {
+    background: rgba(255,255,255,0.15);
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 10px;
+}
+
+/* ACTION BUTTONS */
+.action-btn {
+    margin-left: 8px;
+    padding: 4px 8px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.edit-btn { background: #4ecdc4; color: black; }
+.delete-btn { background: #ff6b6b; color: white; }
+
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>alive</h2>
+    <ul>
+        <li onclick="show('dashboard')">Dashboard</li>
+        <li onclick="show('calendar')">Calendar</li>
+        <li onclick="show('journal')">Journal</li>
+    </ul>
+</div>
+
+<div class="main">
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="section active">
+
+<div class="header">
+    <input id="name" placeholder="Name">
+    <input id="year" type="number" placeholder="Birth Year">
+    <input id="movie" placeholder="Movie">
+    <button onclick="generate()">Analyze</button>
+</div>
+
+<p id="error" style="color:#ff6b6b;"></p>
+
+<div class="card">
+    <h3>Retirement Progress</h3>
+    <div class="circle" id="circle">
+        <div class="circle-text" id="circleText"></div>
+    </div>
+</div>
+
+<div class="card" id="stats"></div>
+
+<div class="card">
+    <h3>Life Events</h3>
+    <div id="events"></div>
+</div>
+
+<div class="card" id="timeline"></div>
+
+</div>
+
+<!-- CALENDAR -->
+<div id="calendar" class="section">
+
+<h2>📅 Calendar Planner</h2>
+
+<div class="header">
+    <input type="date" id="date">
+    <input id="task" placeholder="Task">
+    <button onclick="addTask()">Add</button>
+</div>
+
+<div class="card" id="tasks"></div>
+
+</div>
+
+<!-- JOURNAL -->
+<div id="journal" class="section">
+
+<h2>📝 Journal</h2>
+
+<textarea id="entry" placeholder="Write your thoughts..."></textarea>
+<br><br>
+<button onclick="saveEntry()">Save Entry</button>
+
+<div class="card" id="entries"></div>
+
+</div>
+
+</div>
+
+<script>
+// NAVIGATION
+function show(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+}
+
+// DASHBOARD
+function ageCalc(year) {
+    return new Date().getFullYear() - year;
+}
+
+function generate() {
+    let name = document.getElementById("name").value;
+    let year = parseInt(document.getElementById("year").value);
+    let movie = document.getElementById("movie").value;
+    let error = document.getElementById("error");
+
+    error.innerText = "";
+
+    if (!name || !year || !movie) {
+        error.innerText = "Fill all fields!";
+        return;
+    }
+
+    if (year < 1950 || year > 2026) {
+        error.innerText = "Enter 1950–2026!";
+        return;
+    }
+
+    let age = ageCalc(year);
+    let yearsLeft = Math.max(0, 60 - age);
+    let percent = (yearsLeft / 60) * 100;
+
+    let circle = document.getElementById("circle");
+    let circleText = document.getElementById("circleText");
+
+    setTimeout(() => {
+        circle.style.background = `conic-gradient(#ff9a9e ${percent}%, #444 ${percent}%)`;
+    }, 100);
+
+    circleText.innerHTML = yearsLeft === 0
+        ? `<h2>🎉</h2><p>Retired</p>`
+        : `<h2>${yearsLeft}</h2><p>Years Left</p>`;
+
+    document.getElementById("stats").innerHTML = `
+        <div class="row">Age <span>${age}</span></div>
+        <div class="row">Voting <span>${age >= 18 ? "Yes" : "No"}</span></div>
+    `;
+
+    document.getElementById("events").innerHTML = `
+        <div class="row">Born <span>${year}</span></div>
+        <div class="row">Retire <span>${year + 60}</span></div>
+    `;
+
+    document.getElementById("timeline").innerHTML = `
+        <h3>Hello ${name}</h3>
+        <p>🎬 ${movie}</p>
+        <p>${age < 20 ? "Focus on study" : "Focus on growth"}</p>
+    `;
+}
+
+// CALENDAR
+function addTask() {
+    let date = document.getElementById("date").value;
+    let task = document.getElementById("task").value;
+
+    if (!date || !task) return;
+
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || {};
+
+    if (!tasks[date]) tasks[date] = [];
+    tasks[date].push(task);
+
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+
+    document.getElementById("task").value = "";
+    displayTasks();
+}
+
+function deleteTask(date, index) {
+    let tasks = JSON.parse(localStorage.getItem("tasks"));
+    tasks[date].splice(index, 1);
+
+    if (tasks[date].length === 0) delete tasks[date];
+
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+    displayTasks();
+}
+
+function editTask(date, index) {
+    let tasks = JSON.parse(localStorage.getItem("tasks"));
+    let newTask = prompt("Edit task:", tasks[date][index]);
+
+    if (newTask) {
+        tasks[date][index] = newTask;
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+        displayTasks();
+    }
+}
+
+function displayTasks() {
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || {};
+    let output = "";
+
+    for (let date in tasks) {
+        output += `<h4>${date}</h4>`;
+        tasks[date].forEach((t, i) => {
+            output += `
+                <div class="task">
+                    📌 ${t}
+                    <button class="action-btn edit-btn" onclick="editTask('${date}', ${i})">Edit</button>
+                    <button class="action-btn delete-btn" onclick="deleteTask('${date}', ${i})">Delete</button>
+                </div>
+            `;
+        });
+    }
+
+    document.getElementById("tasks").innerHTML = output;
+}
+
+// JOURNAL
+function saveEntry() {
+    let entry = document.getElementById("entry").value;
+
+    if (!entry) return;
+
+    let entries = JSON.parse(localStorage.getItem("entries")) || [];
+    let today = new Date().toLocaleDateString();
+
+    entries.push({ text: entry, date: today });
+
+    localStorage.setItem("entries", JSON.stringify(entries));
+
+    document.getElementById("entry").value = "";
+    displayEntries();
+}
+
+function deleteEntry(index) {
+    let entries = JSON.parse(localStorage.getItem("entries"));
+    entries.splice(index, 1);
+
+    localStorage.setItem("entries", JSON.stringify(entries));
+    displayEntries();
+}
+
+function editEntry(index) {
+    let entries = JSON.parse(localStorage.getItem("entries"));
+    let newText = prompt("Edit entry:", entries[index].text);
+
+    if (newText) {
+        entries[index].text = newText;
+        localStorage.setItem("entries", JSON.stringify(entries));
+        displayEntries();
+    }
+}
+
+function displayEntries() {
+    let entries = JSON.parse(localStorage.getItem("entries")) || [];
+    let output = "";
+
+    entries.forEach((e, i) => {
+        output += `
+            <div class="task">
+                <strong>${e.date}</strong><br>
+                ${e.text}
+                <br>
+                <button class="action-btn edit-btn" onclick="editEntry(${i})">Edit</button>
+                <button class="action-btn delete-btn" onclick="deleteEntry(${i})">Delete</button>
+            </div>
+        `;
+    });
+
+    document.getElementById("entries").innerHTML = output;
+}
+
+// INIT
+displayTasks();
+displayEntries();
+</script>
+
+</body>
+</html>

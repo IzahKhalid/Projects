@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BOTOL</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+body {
+  background: linear-gradient(135deg, #fdf6f6, #f3dede);
+  color: #222;
+}
+
+/* NAVBAR */
+.navbar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 60px;
+  background: rgba(255,255,255,0.6);
+  backdrop-filter: blur(12px);
+}
+
+.logo {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 3px;
+}
+
+.nav-links {
+  display: flex;
+  gap: 30px;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: #444;
+}
+
+.signup {
+  background: linear-gradient(135deg, #5a1f1f, #a04444);
+  color: white;
+  padding: 10px 20px;
+  border-radius: 25px;
+}
+
+/* MAIN */
+.container {
+  padding: 50px 70px;
+}
+
+/* GRID */
+.grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 30px;
+}
+
+/* HERO */
+.hero {
+  position: relative;
+  border-radius: 30px;
+  overflow: hidden;
+  min-height: 400px;
+  background: url('https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=1200&q=80') center/cover;
+  display: flex;
+  align-items: flex-end;
+  padding: 40px;
+  color: white;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+}
+
+.hero h1 {
+  font-size: 38px;
+}
+
+.hero button {
+  margin-top: 15px;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 10px;
+}
+
+/* SIDE */
+.side {
+  display: grid;
+  gap: 30px;
+}
+
+/* CARD */
+.card {
+  position: relative;
+  border-radius: 25px;
+  overflow: hidden;
+  min-height: 180px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  color: white;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  transition: 0.3s;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+}
+
+.card h3, .card p {
+  position: relative;
+  z-index: 2;
+}
+
+.card:hover {
+  transform: scale(1.03);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+}
+
+/* IMAGES */
+.journal {
+  background: url('https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=800&q=80') center/cover;
+}
+
+.contact-card {
+  background: url('https://images.unsplash.com/photo-1492724441997-5dc865305da7?auto=format&fit=crop&w=800&q=80') center/cover;
+}
+
+/* GALLERY */
+.gallery {
+  margin-top: 100px;
+  text-align: center;
+}
+
+.gallery h2 {
+  font-size: 34px;
+  margin-bottom: 40px;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.gallery-grid img {
+  width: 100%;
+  height: 250px;
+  object-fit: cover;
+  border-radius: 20px;
+  transition: 0.4s;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+.gallery-grid img:hover {
+  transform: scale(1.08);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+}
+
+/* CONTACT */
+.contact-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-top: 100px;
+}
+
+.contact {
+  max-width: 600px;
+  width: 100%;
+  padding: 50px;
+  border-radius: 25px;
+  background: rgba(255,255,255,0.7);
+  backdrop-filter: blur(12px);
+  text-align: center;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+}
+
+.contact h2 {
+  margin-bottom: 20px;
+}
+
+.contact form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.contact input, .contact textarea {
+  padding: 14px;
+  border-radius: 10px;
+  border: none;
+}
+
+.contact button {
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  background: #5a1f1f;
+  color: white;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .gallery-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .nav-links {
+    display: none;
+  }
+}
+
+@media (max-width: 500px) {
+  .gallery-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header class="navbar">
+  <div class="logo">BOTOL</div>
+  <nav class="nav-links">
+    <a href="#">Shop</a>
+    <a href="#">Contact</a>
+    <a href="#">About</a>
+    <a href="#">Journal</a>
+  </nav>
+  <div class="signup">Sign up</div>
+</header>
+
+<section class="container">
+
+  <div class="grid">
+
+    <div class="hero">
+      <div class="hero-content">
+        <h1>The Ultimate Companion for Hydration</h1>
+        <button>Shop all bottles</button>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card journal">
+        <h3>See our journal →</h3>
+      </div>
+
+      <div class="card contact-card">
+        <p>Need help?</p>
+        <h3>Get in touch →</h3>
+      </div>
+    </div>
+
+  </div>
+
+  <section class="gallery">
+    <h2>Our Bottle Collection</h2>
+
+    <div class="gallery-grid">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ-XBSKDfOBFc0jORJuG-s_gZ8mGETMvrn98Q&s">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ6yPQdMTa33tD9jQgvVawFvKEWz49eqxCBMPC3mhTCww&s">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS3JLfKfHySbhJjmHdo_mnSnjME3oRX70up5g&s">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTpbPfycOenGqEtlOEgxRHg3HLOej43hl0O0BFq4txhrA&s">
+      <img src="https://www.kroger.com/product/images/large/right/0088539551402">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR74q0w2bLKDPXlNT1jhHG2Hy5LYIkXROZsJOyqvgAwzQ&s">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR-PpDdje3XLWTD4Z4AekSWGyNu1NoyB9L35sLByUJnTA&s">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS1rpaTyairKf4dOBfbL4zDwAS9hcEqM3UyvKEImTgxXA&s">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQy38b8Ii5IP0iqYejv1KcoYJNSxUF5-YJ_nyr4Q3eSqA&s">
+    </div>
+  </section>
+
+  <div class="contact-wrapper">
+    <div class="contact">
+      <h2>Contact Us</h2>
+      <form>
+        <input type="text" placeholder="Your Name">
+        <input type="email" placeholder="Your Email">
+        <textarea rows="4" placeholder="Your Message"></textarea>
+        <button>Send Message</button>
+      </form>
+    </div>
+  </div>
+
+</section>
+
+</body>
+</html>
